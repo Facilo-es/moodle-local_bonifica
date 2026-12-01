@@ -1,5 +1,7 @@
 # Bonifica – XML FUNDAE para Moodle
 
+**Más información:** https://facilo.es/trabajos/bonifica/
+
 [![Moodle Plugin CI](https://github.com/Facilo-es/moodle-local_bonifica/actions/workflows/moodle-ci.yml/badge.svg)](https://github.com/Facilo-es/moodle-local_bonifica/actions/workflows/moodle-ci.yml)
 
 **Recupera tu formación bonificada antes y con menos trabajo.**
