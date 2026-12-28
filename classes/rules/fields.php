@@ -17,7 +17,7 @@
 namespace local_bonifica\rules;
 
 /**
- * Field rules from the FUNDAE 2026 schemas, run before the schema so messages are plain.
+ * Field rules from the FUNDAE 2026 and 2027 schemas, run before the schema so messages are plain.
  *
  * @package    local_bonifica
  * @copyright  2026 Facilo <info@facilo.es>

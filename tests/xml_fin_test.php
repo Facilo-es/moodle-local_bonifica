@@ -78,12 +78,14 @@ final class xml_fin_test extends \advanced_testcase {
     }
 
     /**
-     * Test 1: FUNDAE's three 2026 end samples validate against their schemas, so the validator works.
+     * Test 1: FUNDAE's three end samples (the same in 2026 and 2027) validate against each year's schemas, so the validator works.
      */
     public function test_samples_validate(): void {
         foreach (self::SAMPLES as $role => $file) {
             $xml = file_get_contents(__DIR__ . '/fixtures/fundae2026/' . $file);
-            $this->assertSame([], validator::validate($xml, schemas::path('fin', $role, 2026)), $file);
+            foreach (schemas::years() as $year) {
+                $this->assertSame([], validator::validate($xml, schemas::path('fin', $role, $year)), "$file $year");
+            }
         }
     }
 
@@ -93,13 +95,43 @@ final class xml_fin_test extends \advanced_testcase {
     public function test_validator_reports_errors(): void {
         $xml = file_get_contents(__DIR__ . '/fixtures/fundae2026/FinGrupoOrganizadora.xml');
         $bad = preg_replace('#<telefono>666666661</telefono>#', '<telefono>12</telefono>', $xml, 1);
-        $errors = validator::validate($bad, schemas::path('fin', 'organizadora', 2026));
-        $this->assertNotEmpty($errors);
-        $this->assertEquals(1, $errors[0]['part']);
-        $this->assertEquals('telefono', $errors[0]['field']);
+        foreach (schemas::years() as $year) {
+            $errors = validator::validate($bad, schemas::path('fin', 'organizadora', $year));
+            $this->assertNotEmpty($errors, $year);
+            $this->assertEquals(1, $errors[0]['part'], $year);
+            $this->assertEquals('telefono', $errors[0]['field'], $year);
+        }
         // A DOCTYPE (possible entity attack) is refused before the schema step.
         $doctype = str_replace('<grupos>', '<!DOCTYPE grupos [<!ENTITY x "y">]><grupos>', $xml);
-        $this->assertNotEmpty(validator::validate($doctype, schemas::path('fin', 'organizadora', 2026)));
+        $this->assertNotEmpty(validator::validate($doctype, schemas::path('fin', 'organizadora', 2027)));
+    }
+
+    /**
+     * 2026 and 2027 are bundled complete. A new site gets the latest year, and a site that saved 2026 keeps it.
+     */
+    public function test_schema_years(): void {
+        global $CFG;
+        require_once($CFG->libdir . '/adminlib.php');
+        $this->resetAfterTest();
+        $this->assertSame([2026, 2027], schemas::years());
+        foreach (schemas::years() as $year) {
+            foreach (schemas::FILES as $kind => $roles) {
+                foreach (array_keys($roles) as $role) {
+                    $this->assertFileExists(schemas::path($kind, $role, $year));
+                }
+            }
+        }
+        $this->assertEquals(2027, get_config('local_bonifica', 'schemayear'));
+        $this->assertSame(2027, data::schema_year());
+        set_config('schemayear', 2026, 'local_bonifica');
+        $this->assertSame(2026, data::schema_year());
+        // Applying the defaults again, as an upgrade does, leaves the saved year alone.
+        $this->setAdminUser();
+        admin_apply_default_settings(null, false);
+        $this->assertSame(2026, data::schema_year());
+        // A year that isn't bundled falls back to the latest.
+        set_config('schemayear', 2020, 'local_bonifica');
+        $this->assertSame(2027, data::schema_year());
     }
 
     /**
@@ -108,7 +140,9 @@ final class xml_fin_test extends \advanced_testcase {
     public function test_organizadora_validates_in_sample_order(): void {
         $this->resetAfterTest();
         $doc = $this->generated('organizadora');
-        $this->assertSame([], validator::validate_dom($doc, schemas::path('fin', 'organizadora', 2026)));
+        foreach (schemas::years() as $year) {
+            $this->assertSame([], validator::validate_dom($doc, schemas::path('fin', 'organizadora', $year)), $year);
+        }
 
         $xp = new \DOMXPath($doc);
         $this->assertEquals(2, $xp->query('/grupos/grupo')->length);
@@ -132,7 +166,9 @@ final class xml_fin_test extends \advanced_testcase {
         $this->resetAfterTest();
         foreach (['bonificada', 'gruposempresa'] as $role) {
             $doc = $this->generated($role);
-            $this->assertSame([], validator::validate_dom($doc, schemas::path('fin', $role, 2026)), $role);
+            foreach (schemas::years() as $year) {
+                $this->assertSame([], validator::validate_dom($doc, schemas::path('fin', $role, $year)), "$role $year");
+            }
             $xp = new \DOMXPath($doc);
             $this->assertEquals(0, $xp->query('//organizacion')->length, $role);
             $this->assertEquals(3, $xp->query('//participante')->length, $role);
@@ -159,7 +195,9 @@ final class xml_fin_test extends \advanced_testcase {
         $set = ['action' => $action, 'group' => $group, 'parts' => data::get_parts($group->id),
             'costs' => data::get_costs($group->id)];
         $doc = builder_fin::build('organizadora', [$set]);
-        $this->assertSame([], validator::validate_dom($doc, schemas::path('fin', 'organizadora', 2026)));
+        foreach (schemas::years() as $year) {
+            $this->assertSame([], validator::validate_dom($doc, schemas::path('fin', 'organizadora', $year)), $year);
+        }
         $this->assertEquals(0, (new \DOMXPath($doc))->query('//discapacidad|//ERTE_RD_ley')->length);
         $tz = \core_date::get_server_timezone();
         $this->assertEquals(

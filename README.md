@@ -27,7 +27,7 @@ Web y guía: https://bonifica.facilo.es · Hecho por [Facilo](https://facilo.es)
 
 Este repositorio contiene solo la edición gratuita. Pro es una versión aparte que reciben quienes la compran, y se instala encima conservando todos los datos.
 
-Tus datos se quedan en tu Moodle. Bonifica no envía nada a nadie. Compatible con el formato XML de FUNDAE 2026. Bonifica comprueba el formato y las reglas conocidas. La aceptación final de cada archivo depende de FUNDAE.
+Tus datos se quedan en tu Moodle. Bonifica no envía nada a nadie. Compatible con el formato XML de FUNDAE 2026 y 2027. Bonifica comprueba el formato y las reglas conocidas. La aceptación final de cada archivo depende de FUNDAE.
 
 ## Instalación
 

@@ -55,7 +55,7 @@ final class large_group_test extends \advanced_testcase {
             $start = microtime(true);
             $result = checklist::run($action, data::get_groups($action), 'organizadora');
             $doc = builder_fin::build('organizadora', $result['data']);
-            $errors = validator::validate_dom($doc, schemas::path('fin', 'organizadora', 2026));
+            $errors = validator::validate_dom($doc, schemas::path('fin', 'organizadora', data::schema_year()));
             $xml = $doc->saveXML();
             $seconds = microtime(true) - $start;
 
